@@ -73,7 +73,11 @@ data class Handshake(
   var MTU: Int = Constants.MTU,
   var flowWindowsSize: Int = 8192,
   var handshakeType: HandshakeType = HandshakeType.INDUCTION,
-  var srtSocketId: Int = 762640158,
+  // Patched (kassystem): unique random caller socket-id per connection. Upstream hardcodes
+  // 762640158 for every device; MediaMTX/gosrt keys connections by socket-id, so a 2nd
+  // concurrent publisher from another device collides and its handshake conclusion is dropped.
+  // Default args are evaluated per Handshake() call → each SRT connection gets a distinct id.
+  var srtSocketId: Int = kotlin.random.Random.nextInt(1, Int.MAX_VALUE),
   var synCookie: Int = 0,
   var ipAddress: String = "0.0.0.0", //128 bits (32 bits each number)
   var handshakeExtension: HandshakeExtension? = null
